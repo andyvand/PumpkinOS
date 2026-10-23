@@ -147,6 +147,10 @@ static uint32_t psp_heap_size = 1024*1024;
 #define HEAP_SIZE (16*1024*1024)
 #endif
 
+// the main (global) heap is sized per platform from the task heap above
+// (upstream uses a fixed 128MB)
+#define MAIN_HEAP_SIZE (HEAP_SIZE*8)
+
 #define APP_STORAGE VFS_STORAGE_DIR "/"
 
 #define MAX_PLUGINS 256
@@ -888,13 +892,13 @@ int pumpkin_global_init(script_engine_t *engine, window_provider_t *wp, audio_pr
   // PS2 about 31MB): halve the request until it fits (the per task heap
   // follows, see HEAP_SIZE)
   for (pumpkin_module.heap = NULL; pumpkin_module.heap == NULL && psp_heap_size >= 256*1024;) {
-    if ((pumpkin_module.heap = heap_init(NULL, HEAP_SIZE*8, SMALL_HEAP_SIZE, HEAP_ALIGN, wp)) == NULL) {
+    if ((pumpkin_module.heap = heap_init(NULL, MAIN_HEAP_SIZE, SMALL_HEAP_SIZE, HEAP_ALIGN, wp)) == NULL) {
       debug(DEBUG_INFO, PUMPKINOS, "%u MB global heap does not fit, trying %u MB", psp_heap_size*8/(1024*1024), psp_heap_size*4/(1024*1024));
       psp_heap_size /= 2;
     }
   }
 #else
-  pumpkin_module.heap = heap_init(NULL, HEAP_SIZE*8, SMALL_HEAP_SIZE, HEAP_ALIGN, wp);
+  pumpkin_module.heap = heap_init(NULL, MAIN_HEAP_SIZE, SMALL_HEAP_SIZE, HEAP_ALIGN, wp);
 #endif
   StoInit(APP_STORAGE, pumpkin_module.fs_mutex);
   //pumpkin_module.dm = DataMgrInit("/app_data/");
