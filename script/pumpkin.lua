@@ -58,5 +58,4 @@ pumpkin.start {
   fullrefresh = fullrefresh,
   depth    = 16,
   hdepth   = 16,
-  logtrap  = "Aced"
 }
