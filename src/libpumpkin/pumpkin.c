@@ -3575,7 +3575,7 @@ int pumpkin_must_finish(void) {
   return r;
 }
 
-static void pumpkin_set_key(int key) {
+void pumpkin_set_key(int key) {
   switch (key) {
     case WINDOW_KEY_DOWN:  pumpkin_module.keyMask |= keyBitPageDown;   break;
     case WINDOW_KEY_UP:    pumpkin_module.keyMask |= keyBitPageUp;     break;
@@ -3599,7 +3599,7 @@ static void pumpkin_set_key(int key) {
   }
 }
 
-static int pumpkin_reset_key(int key) {
+int pumpkin_reset_key(int key) {
   switch (key) {
     case WINDOW_KEY_DOWN:  pumpkin_module.keyMask &= ~keyBitPageDown; break;
     case WINDOW_KEY_UP:    pumpkin_module.keyMask &= ~keyBitPageUp;   break;
