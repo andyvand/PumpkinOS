@@ -626,7 +626,7 @@ void WinSetActiveWindow(WinHandle winHandle) {
   if (module == NULL) return; // window module may be NULL (e.g. during app launch on Android)
   module->activeWindow = winHandle;
   if (WinGetFlag(winHandle, WindowFlagOffscreen)) {
-    debug(DEBUG_ERROR, "Window", "WinSetActiveWindow on offscreen window %p", winHandle);
+    debug(DEBUG_INFO, "Window", "WinSetActiveWindow on offscreen window %p", winHandle);
   }
 }
 
