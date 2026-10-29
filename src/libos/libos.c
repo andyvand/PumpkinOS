@@ -249,7 +249,7 @@ static int libos_action(void *arg) {
     }
     pumpkin_set_window(data->w, data->width, height, data->height);
     if (data->wp->title) {
-      data->wp->title(data->w, data->mode == 0 ? PUMPKINOS : data->launcher);
+      data->wp->title(data->w, PUMPKINOS);
     }
 
     if (data->osversion > 0) {
@@ -521,6 +521,13 @@ static int libos_start(int pe) {
 
     if (data->mode < 0 || data->mode > 2) {
       data->mode = 0;
+    } else if (data->mode == 0 && data->dia) {
+      data->mode = 1;
+      // dia without an explicit mode: the size is fixed (upstream forces it
+      // whenever dia is set; the ports that set mode and dia with their own
+      // screen size keep it)
+      data->width = 0;
+      data->height = 0;
     }
 
     if (data->mode == 0) {
