@@ -1337,8 +1337,8 @@ void FrmDrawForm(FormType *formP) {
   UInt16 objIndex;
   Int16 margin;
 
-  if (formP) {
   if (formP && formP->magic == FORM_MAGIC) {
+    // XXX hang debug: bracket the whole form draw
     debug(DEBUG_INFO, "Form", "FrmDrawForm %d begin", formP->formId);
     pumpkin_dirty_region_mode(dirtyRegionBegin);
 
