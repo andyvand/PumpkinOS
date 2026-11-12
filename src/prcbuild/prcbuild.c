@@ -20,6 +20,10 @@
 
 #define MAX_RSRC 8192
 
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
+
 static int prcbuild(char *filename, char *type, char *creator, char *name, uint16_t attr, char *rsrc[], int num, int verbose) {
   pdb_t *pdb;
   uint16_t id;

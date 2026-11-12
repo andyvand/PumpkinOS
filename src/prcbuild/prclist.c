@@ -16,6 +16,10 @@
 
 #include "pdb.h"
 
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
+
 static int prclist(char *filename) {
   int f = 0, r = -1;
   FILE *file = NULL;
