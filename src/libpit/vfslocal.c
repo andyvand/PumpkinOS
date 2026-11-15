@@ -473,7 +473,7 @@ static uint32_t vfs_local_seek(vfs_fpriv_t *fpriv, uint32_t pos, int fromend) {
   }
 
   if (fpriv && fpriv->fd) {
-    r = (uint32_t)sys_seek(fpriv->fd, pos, whence);
+    r = (uint32_t)sys_seek(fpriv->fd, (int64_t)(int32_t)pos, whence);
   }
 
   return r;
