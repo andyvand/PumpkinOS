@@ -3981,9 +3981,13 @@ static int sys_tcpip_socket(char *host, int port, int *type, struct sockaddr_sto
   return sock;
 }
 
-static int sys_tcpip_connect(char *host, int port, int type, uint32_t us) {
-  struct sockaddr_storage addr;
-  int sock, addrlen, ipv6, r;
+// connects a native socket, waiting up to us microseconds (-1: forever).
+// The socket is left open on failure: it belongs to the caller (upstream
+// closes it here, which closes a descriptor still owned by the application
+// in sys_socket_connect_timeout and closes it twice in
+// sys_socket_open_connect_timeout).
+static int sys_tcpip_connect(int sock, struct sockaddr *addr, int addrlen, uint32_t us) {
+  int r;
 #if defined(WINDOWS)
   u_long nonblock;
 #elif !defined(PS3)
@@ -3991,33 +3995,26 @@ static int sys_tcpip_connect(char *host, int port, int type, uint32_t us) {
   sys_fdset_t fds;
 #endif
 
-  if ((sock = sys_tcpip_socket(host, port, &type, &addr, &addrlen, &ipv6, "connect")) == -1) {
-    return -1;
-  }
-
 #if defined(WINDOWS)
   nonblock = 1;
   if (ioctlsocket(sock, FIONBIO, &nonblock) != 0) {
     debug_errno("SYS", "ioctlsocket FIONBIO");
-    closesocket(sock);
     return -1;
   }
 #else
   if (socket_nonblock(sock) != 0) {
     debug_errno("SYS", "fcntl O_NONBLOCK");
-    closesocket(sock);
     return -1;
   }
 #endif
 
-  if (connect(sock, (struct sockaddr *)&addr, addrlen) == -1) {
+  if (connect(sock, addr, addrlen) == -1) {
 #if defined(WINDOWS)
     if (WSAGetLastError() != WSAEWOULDBLOCK) {
 #else
     if (sys_errno() != EINPROGRESS) {
 #endif
-      debug_errno("SYS", "connect to %s port %d (ipv%d)", host, port, ipv6 ? 6 : 4);
-      closesocket(sock);
+      debug_errno("SYS", "connect");
       return -1;
     }
 #if defined(PS3)
@@ -4074,13 +4071,11 @@ static int sys_tcpip_connect(char *host, int port, int type, uint32_t us) {
     r = sys_select_fds(sock+1, NULL, &fds, NULL, us == -1 ? NULL : &timeout);
 #endif
     if (r == -1) {
-      debug_errno("SYS", "connect to %s port %d (ipv%d)", host, port, ipv6 ? 6 : 4);
-      closesocket(sock);
+      debug_errno("SYS", "connect");
       return -1;
     }
     if (r == 0) {
-      debug(DEBUG_ERROR, "SYS", "connect to %s port %d (ipv%d) timeout", host, port, ipv6 ? 6 : 4);
-      closesocket(sock);
+      debug(DEBUG_ERROR, "SYS", "connect timeout");
       return -1;
     }
   }
@@ -4091,10 +4086,9 @@ static int sys_tcpip_connect(char *host, int port, int type, uint32_t us) {
   ioctlsocket(sock, FIONBIO, &nonblock);
 #endif
 
-  debug(DEBUG_INFO, "SYS", "fd %d connected to %s host %s port %d (ipv%d)",
-        sock, type == SOCK_STREAM ? "TCP" : "UDP", host, port, ipv6 ? 6 : 4);
+  debug(DEBUG_TRACE, "SYS", "fd %d connected", sock);
 
-  return sock;
+  return 0;
 }
 
 #endif
@@ -4102,16 +4096,24 @@ static int sys_tcpip_connect(char *host, int port, int type, uint32_t us) {
 int sys_socket_open_connect_timeout(char *host, int port, int type, uint32_t us) {
 #if defined(KERNEL)
   return -1;
-#elif defined(WINDOWS)
-  int sock;
+#else
+  struct sockaddr_storage addr;
+  int sock, addrlen, ipv6;
 
-  if ((sock = sys_tcpip_connect(host, port, type, us)) == -1) {
+  if ((sock = sys_tcpip_socket(host, port, &type, &addr, &addrlen, &ipv6, "connect")) == -1) {
     return -1;
   }
 
+  if (sys_tcpip_connect(sock, (struct sockaddr *)&addr, addrlen, us) == -1) {
+    closesocket(sock);
+    return -1;
+  }
+
+#if defined(WINDOWS)
   return fd_open(FD_SOCKET, NULL, NULL, NULL, sock);
 #else
-  return sys_tcpip_connect(host, port, type, us);
+  return sock;
+#endif
 #endif
 }
 
@@ -4137,7 +4139,7 @@ int sys_socket_open(int type, int ipv6) {
 #endif
 }
 
-int sys_socket_connect(int sock, char *host, int port) {
+int sys_socket_connect_timeout(int sock, char *host, int port, uint32_t us) {
 #if defined(WINDOWS)
   fd_t *f;
 #endif
@@ -4162,7 +4164,7 @@ int sys_socket_connect(int sock, char *host, int port) {
     return -1;
   }
 
-  if (connect(f->socket, (struct sockaddr *)&addr, len) == -1) {
+  if (sys_tcpip_connect(sock, (struct sockaddr *)&addr, len, us) == -1) {
     fd_unlock(sock);
     debug_errno("SYS", "connect to %s port %d (ipv%d)", host, port, ipv6 ? 6 : 4);
     return -1;
@@ -4170,7 +4172,7 @@ int sys_socket_connect(int sock, char *host, int port) {
 
   fd_unlock(sock);
 #else
-  if (connect(sock, (struct sockaddr *)&addr, len) == -1 && errno != EINPROGRESS) {
+  if (sys_tcpip_connect(sock, (struct sockaddr *)&addr, len, us) == -1) {
     debug_errno("SYS", "connect to %s port %d (ipv%d)", host, port, ipv6 ? 6 : 4);
     return -1;
   }
@@ -4178,6 +4180,10 @@ int sys_socket_connect(int sock, char *host, int port) {
 
   return 0;
 #endif
+}
+
+int sys_socket_connect(int sock, char *host, int port) {
+  return sys_socket_connect_timeout(sock, host, port, -1);
 }
 
 #if !defined(KERNEL)
