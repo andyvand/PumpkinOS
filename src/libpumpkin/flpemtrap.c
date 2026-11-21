@@ -143,9 +143,10 @@ void palmos_flpemtrap(uint32_t sp, uint16_t idx, uint32_t sel) {
       // Int32 _d_cmp(FlpDouble, FlpDouble)
       ARG_DOUBLE(ab);
       ARG_DOUBLE(bb);
-      if (ab.d == bb.d) res = 0;
-      else if (bb.d < ab.d) res = -1;
-      else res = 1;
+      if (sys_isnan(ab.d) || sys_isnan(bb.d)) res = flpUnordered;
+      else if (ab.d == bb.d) res = flpEqual;
+      else if (ab.d < bb.d) res = flpLess;
+      else res = flpGreater;
       m68k_set_reg(M68K_REG_D0, res);
       debug(DEBUG_TRACE, "FlpEm", "_d_cmp(%f, %f): %d", ab.d, bb.d, res);
     }
@@ -292,6 +293,21 @@ void palmos_flpemtrap(uint32_t sp, uint16_t idx, uint32_t sel) {
       f.f = a.f / b.f;
       debug(DEBUG_TRACE, "FlpEm", "_f_div(%f, %f): %f", a.f, b.f, f.f);
       m68k_set_reg(M68K_REG_D0, f.i);
+    }
+      break;
+    case sysFloatEm_f_cmp: {
+      // Int32 _f_cmp(FlpFloat, FlpFloat)
+      // Return values: flpEqual, flpLess, flpGreater, or flpUnordered 
+      // Two floating point values are unordered when they enjoy no numerical relationship,
+      // as is the case when one or both are NaNs
+      a.i = ARG32;
+      b.i = ARG32;
+      if (sys_isnan(a.f) || sys_isnan(b.f)) res = flpUnordered;
+      else if (a.f == b.f) res = flpEqual;
+      else if (a.f < b.f) res = flpLess;
+      else res = flpGreater;
+      m68k_set_reg(M68K_REG_D0, res);
+      debug(DEBUG_TRACE, "FlpEm", "_f_cmp(%f, %f): %d", a.f, b.f, res);
     }
       break;
     case sysFloatEm_f_flt: {
