@@ -259,7 +259,7 @@ static int libos_action(void *arg) {
     pumpkin_set_depth(data->depth);
 
     debug(DEBUG_INFO, PUMPKINOS, "deploying applications");
-    pumpkin_deploy_files(VFS_INSTALL_DIR);
+    pumpkin_deploy_files(VFS_INSTALL_DIR, NULL, NULL);
     debug(DEBUG_INFO, PUMPKINOS, "init misc");
     pumpkin_init_misc();
     debug(DEBUG_INFO, PUMPKINOS, "load plugins");

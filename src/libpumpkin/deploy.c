@@ -103,7 +103,7 @@ void pumpkin_registry_create(UInt32 creator) {
   pumpkin_reg_set(creator, regHeapID, &regHeap, sizeof(RegHeapType));
 }
 
-static int pumpkin_deploy_file_session(vfs_session_t *session, char *path) {
+static int pumpkin_deploy_file_session(vfs_session_t *session, char *path, void (*callback)(void *data, char *msg), void *data) {
   vfs_file_t *f;
   LocalID dbID;
   UInt32 type, creator;
@@ -199,7 +199,7 @@ int pumpkin_deploy_from_image(vfs_session_t *session, uint8_t *p, uint32_t size)
 
 #define MAX_DEPLOY_FILES 256
 
-int pumpkin_deploy_files_session(vfs_session_t *session, char *path) {
+int pumpkin_deploy_files_session(vfs_session_t *session, char *path, void (*callback)(void *data, char *msg), void *data) {
   vfs_dir_t *dir;
   vfs_ent_t *ent;
   char *ext, *name, buf[VFS_PATH];
@@ -235,7 +235,8 @@ int pumpkin_deploy_files_session(vfs_session_t *session, char *path) {
           sys_memset(buf, 0, sizeof(buf));
           sys_snprintf(buf, sizeof(buf)-1, "%s/%s", path, name);
           debug(DEBUG_INFO, PUMPKINOS, "deploying %s/%s", path, name);
-          rr = pumpkin_deploy_file_session(session, buf);
+          if (callback) callback(data, name);
+          rr = pumpkin_deploy_file_session(session, buf, callback, data);
           debug(DEBUG_INFO, PUMPKINOS, "vfs unlink %s", buf);
           vfs_unlink(session, buf);
           if (rr == 0) {
