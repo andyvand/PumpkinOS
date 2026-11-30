@@ -12,7 +12,7 @@ typedef struct {
   vfs_ent_t current;
 } vfsassets_mount_t;
 
-typedef struct vfs_priv_t {
+struct vfs_priv_t {
   vfs_ent_t current;
   char path[VFS_PATH];
   char aux[VFS_PATH];
@@ -28,12 +28,12 @@ typedef struct vfs_priv_t {
   int nnames;
   int iname;
 #endif
-} vfs_priv_t;
+};
 
-typedef struct vfs_fpriv_t {
+struct vfs_fpriv_t {
   int fd;
   vfs_ent_t current;
-} vfs_fpriv_t;
+};
 
 static char *vfs_local_getmount(void *data);
 static int vfs_local_checktype(char *path, void *data);
