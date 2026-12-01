@@ -527,6 +527,7 @@ SOEXT=.wasm
 LUAPLAT=linux
 OS=Emscripten
 OSDEFS=$(MBITS) -DEMSCRIPTEN -DSOEXT=\"$(SOEXT)\" -pthread
+CSTD=-std=gnu99
 
 else ifeq ($(OSNAME),Kernel)
 SYS_OS=6
@@ -616,10 +617,12 @@ BUILD_DEBUG=-DBUILD_DEBUG
 STRIP=echo
 endif
 
+ifeq ($(CSTD),)
 ifeq ($(USE_C99),no)
-C99=
+CSTD=
 else
-C99=-std=c99
+CSTD=-std=c99
+endif
 endif
 
 ifneq ($(APPID),)
@@ -629,7 +632,6 @@ endif
 SYSDEFS=-DSYS_CPU=$(SYS_CPU) -DSYS_SIZE=$(SYS_SIZE) -DSYS_OS=$(SYS_OS) -DSYS_ENDIAN=$(SYS_ENDIAN)
 PICFLAG?=-fPIC
 CPPFLAGS=-Wall -Wno-unknown-pragmas -fsigned-char -Wno-multichar $(WARN_FLAGS) $(OPTIMIZATION) $(PICFLAG) -fno-stack-protector -I$(LIBPIT) -DSYSTEM_NAME=\"$(SYSNAME)\" -DSYSTEM_VERSION=\"$(VERSION)\" -DSYSTEM_OS=\"$(OS)\" -DAPPNAME="\"$(APPNAME)\"" $(FAPPID) $(CUSTOMFLAGS) $(SYSDEFS) $(OSDEFS) $(MUTE_DEBUG) $(MUTE_MONITOR) $(BUILD_DEBUG) -DLOGTRAP_SYS
-CSTD?=$(C99)
 CFLAGS=$(CPPFLAGS) -ffreestanding $(CSTD)
 HOSTCFLAGS=-Wall
 FFLAGS=-fPIC $(OPTIMIZATION)

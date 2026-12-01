@@ -47,14 +47,14 @@ SOURCE=notif_serde_wce.c launch_serde_wce.c build.c pumpkin.c pumpkin_syscall.c 
 ifeq ($(OSNAME),Emscripten)
 
 LAUNCHER=$(SRC)/Launcher
-LAUNCHER_SOURCE=$(LAUNCHER)/Launcher.c $(LAUNCHER)/editstr.c $(LAUNCHER)/editbmp.c $(LAUNCHER)/editform.c $(LAUNCHER)/editbin.c $(LAUNCHER)/editsurf.c
+LAUNCHER_SOURCE=$(LAUNCHER)/Launcher.c $(LAUNCHER)/editstr.c $(LAUNCHER)/editbmp.c $(LAUNCHER)/editform.c $(LAUNCHER)/editbin.c $(LAUNCHER)/editsurf.c $(LAUNCHER)/editreg.c
 LAUNCHER_OBJS=$(LAUNCHER_SOURCE:%.c=%.wasm)
 
 PROGRAM=$(BIN)/libpumpkin.a
 OBJS=$(SOURCE:%.c=%.wasm)
 $(PROGRAM): $(OBJS) $(LAUNCHER_OBJS)
 	@echo Creating libpumpkin.a
-	@$(ARCMD) $(PROGRAM) $(OBJS) $(LAUNCHER_OBJS)
+	@$(EM_AR) -cru $(PROGRAM) $(OBJS) $(LAUNCHER_OBJS)
 
 systrap.wasm: systrap.c sc_case.c sc_prot.h
 	@echo Compiling $<
@@ -84,7 +84,7 @@ PROGRAM=$(BIN)/libpumpkin.a
 OBJS=$(SOURCE:%.c=%.o)
 $(PROGRAM): $(OBJS) $(LAUNCHER_OBJS)
 	@echo Creating libpumpkin.a
-	@$(ARCMD) $(PROGRAM) $(OBJS) $(LAUNCHER_OBJS)
+	@$(AR) -cr $(PROGRAM) $(OBJS) $(LAUNCHER_OBJS)
 
 systrap.o: systrap.c sc_case.c sc_prot.h
 	@echo Compiling $<
