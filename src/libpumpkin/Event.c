@@ -399,7 +399,7 @@ int EvtPumpEvents(Int32 timeoutUs) {
     debug(DEBUG_INFO, PALMOS_MODULE, "EvtPumpEvents alive (timeout %d)", timeoutUs);
   }
 
-  if (timeoutUs > 0) {
+  if (timeoutUs != 0) {
     thread_yield(0);
   }
   t0 = sys_get_clock();
