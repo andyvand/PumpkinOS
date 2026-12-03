@@ -216,23 +216,23 @@ static void schedule(void) {
     // switch to the task's stack (16 byte aligned top) and start it
 #if defined(__x86_64__)
     void *top = (void *)((uintptr_t)next->stack_top & ~(uintptr_t)15);
-    asm volatile ("mov %0, %%rsp" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("mov %0, %%rsp" : : "r" (top) : "memory");
 #elif defined(__i386__)
     void *top = (void *)((uintptr_t)next->stack_top & ~(uintptr_t)15);
-    asm volatile ("mov %0, %%esp" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("mov %0, %%esp" : : "r" (top) : "memory");
 #elif defined(__arm__)
     // AAPCS: the stack is 8 byte aligned at a public interface
     void *top = (void *)((uintptr_t)next->stack_top & ~(uintptr_t)7);
-    asm volatile ("mov sp, %0" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("mov sp, %0" : : "r" (top) : "memory");
 #elif defined(__aarch64__)
     // AAPCS64: sp must be 16 byte aligned whenever it is used to access memory
     void *top = (void *)((uintptr_t)next->stack_top & ~(uintptr_t)15);
-    asm volatile ("mov sp, %0" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("mov sp, %0" : : "r" (top) : "memory");
 #elif defined(__mips__)
     // MIPS: the o32/EABI stack (PlayStation Portable) is 8 byte aligned, the
     // n32 one (PlayStation 2) 16 byte aligned; 16 satisfies both
     void *top = (void *)((uintptr_t)next->stack_top & ~(uintptr_t)15);
-    asm volatile ("move $sp, %0" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("move $sp, %0" : : "r" (top) : "memory");
 #elif defined(__powerpc64__)
     // 64-bit PowerPC ELFv1 (PlayStation 3 PPU): r1 is the stack pointer, 16
     // byte aligned, the doubleword it points to is the back chain (null:
@@ -242,13 +242,13 @@ static void schedule(void) {
     // frame (rounded up) to itself
     void *top = (void *)(((uintptr_t)next->stack_top & ~(uintptr_t)15) - 128);
     sys_memset(top, 0, 128);
-    asm volatile ("mr 1, %0" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("mr 1, %0" : : "r" (top) : "memory");
 #elif defined(__m68k__)
     // 680x0 (classic Mac OS): sp is a7, the stack only needs to be even;
     // 4 byte alignment keeps the longs on the stack fast
     void *top = (void *)(((uintptr_t)next->stack_top & ~(uintptr_t)3) - 16);
     sys_memset(top, 0, 16);
-    asm volatile ("move.l %0, %%sp" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("move.l %0, %%sp" : : "r" (top) : "memory");
 #elif defined(macintosh) && (defined(__PPC__) || defined(__powerpc__))
     // 32-bit PowerPC, classic Mac OS (the AIX ABI of the CFM runtime): r1
     // is the stack pointer, 16 byte aligned, the word it points to is the
@@ -257,14 +257,14 @@ static void schedule(void) {
     // parameter area: the first frame gets 64 bytes to itself
     void *top = (void *)(((uintptr_t)next->stack_top & ~(uintptr_t)15) - 64);
     sys_memset(top, 0, 64);
-    asm volatile ("mr 1, %0" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("mr 1, %0" : : "r" (top) : "memory");
 #elif defined(__PPC__) || defined(__powerpc__)
     // PowerPC EABI (Nintendo GameCube): r1 is the stack pointer, 16 byte
     // aligned, and the word it points to is the back chain (a null one ends
     // the chain for whoever walks the stack)
     void *top = (void *)(((uintptr_t)next->stack_top & ~(uintptr_t)15) - 16);
     *(uintptr_t *)top = 0;
-    asm volatile ("mr 1, %0" : : "r" (top) : "memory");
+    __asm__ __volatile__ ("mr 1, %0" : : "r" (top) : "memory");
 #else
 #error "cooperative threads: unsupported architecture"
 #endif
