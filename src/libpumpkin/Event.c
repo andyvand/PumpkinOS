@@ -399,9 +399,6 @@ int EvtPumpEvents(Int32 timeoutUs) {
     debug(DEBUG_INFO, PALMOS_MODULE, "EvtPumpEvents alive (timeout %d)", timeoutUs);
   }
 
-  if (timeoutUs != 0) {
-    thread_yield(0);
-  }
   t0 = sys_get_clock();
   MemSet(&event, sizeof(EventType), 0);
 
@@ -432,6 +429,7 @@ int EvtPumpEvents(Int32 timeoutUs) {
   }
 
   for (ev = 0; !thread_must_end() && !pumpkin_must_finish();) {
+    pumpkin_yield();
     InsPtCheckBlink();
     n = sizeof(buf);
     ev = pumpkin_event(&key, &mods, &b, buf, &n, wait);
