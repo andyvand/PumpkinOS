@@ -2235,7 +2235,7 @@ static void LauncherAboutForm(UInt16 formId) {
 }
 
 static void DrawBattery(Boolean draw) {
-#if defined(ANDROID)
+#if defined(BATTERY) || defined(ANDROID)
   FormType *frm;
   RectangleType rect;
   RGBColorType rgb, old;
@@ -3372,7 +3372,7 @@ static void removeWidgets(launcher_data_t *data) {
   }
 }
 
-#if defined(ANDROID) || defined(EMSCRIPTEN) || defined(KERNEL) || defined(ESP32) || defined(DOS) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
+#if defined(BUILTIN_LAUNCHER) || defined(ANDROID) || defined(KERNEL) || defined(ESP32) || defined(DOS) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
 UInt32 LauncherPilotMain(UInt16 cmd, MemPtr cmdPBP, UInt16 launchFlags)
 #else
 UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP, UInt16 launchFlags)
@@ -3408,9 +3408,7 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP, UInt16 launchFlags)
     case 4:
       debug(DEBUG_INFO, PUMPKINOS, "Host OS is Android");
       break;
-    case 5:
-      debug(DEBUG_INFO, PUMPKINOS, "Host OS is Emscripten");
-      break;
+    // 5 used to be Emscripten
     case 6:
       debug(DEBUG_INFO, PUMPKINOS, "Host OS is Kernel");
       break;

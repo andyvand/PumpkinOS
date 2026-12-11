@@ -68,9 +68,6 @@ else ifeq ($(OSNAME),wiiu)
 # Wiimotes as gamepads, AX audio) with SDL3_mixer; linked by src/wiiu
 STATIC=1
 CUSTOMFLAGS=$(MIXER_FLAGS)
-else ifeq ($(OSNAME),Emscripten)
-STATIC=2
-CUSTOMFLAGS=-s USE_SDL=3
 else ifeq ($(OSNAME),Msys)
 CUSTOMFLAGS=$(MIXER_FLAGS) $(OPENGL_FLAGS)
 LIBS=-lSDL3 -lversion -limm32 -lgdi32 -lsetupapi -lwinmm -lole32 -loleaut32 $(MIXER_LIBS)

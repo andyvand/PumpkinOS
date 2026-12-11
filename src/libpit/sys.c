@@ -1115,26 +1115,18 @@ uint32_t sys_get_pid(void) {
 uint32_t sys_get_tid(void) {
 #if defined(WINDOWS)
   return (uint32_t)GetCurrentThreadId();
-#endif
-#if defined(DARWIN)
+#elif defined(DARWIN)
   uint64_t tid = 0;
   pthread_threadid_np(NULL, &tid); // NULL pakt de huidige thread
   return (uint32_t)tid;
-#endif
-#if defined(LINUX)
+#elif defined(LINUX)
   return syscall(SYS_gettid);
-#endif
-#if defined(SERENITY)
+#elif defined(SERENITY)
   return gettid();
-#endif
-#if defined(EMSCRIPTEN)
-  return 0;
-#endif
-#if defined(HAIKU)
+#elif defined(HAIKU)
   thread_id id = find_thread(NULL);
   return id;
-#endif
-#if defined(KERNEL) || defined(ESP32) || defined(DOS) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
+#else
   return 0;
 #endif
 }
@@ -2519,8 +2511,7 @@ int sys_statfs(const char *pathname, sys_statfs_t *st) {
     st->free = lpTotalNumberOfFreeBytes.QuadPart;
     r = 0;
   }
-#endif
-#if defined(LINUX) || defined(EMSCRIPTEN) || defined(DARWIN)
+#elif defined(LINUX) || defined(DARWIN)
   struct statfs sb;
 
   if (statfs(pathname, &sb) == 0) {
@@ -2528,8 +2519,7 @@ int sys_statfs(const char *pathname, sys_statfs_t *st) {
     st->free = sb.f_bfree * sb.f_bsize;
     r = 0;
   }
-#endif
-#if defined(SERENITY)
+#elif defined(SERENITY)
   struct statvfs sb;
 
   if (statvfs(pathname, &sb) == 0) {
@@ -3259,7 +3249,7 @@ int64_t sys_get_clock(void) {
 #elif defined(MACCLASSIC)
   // microseconds since startup (the Time Manager)
   ts = (int64_t)mac_microseconds();
-#elif defined(EMSCRIPTEN) || defined(HAIKU) || defined(VITA) || defined(SWITCH) || defined(GAMECUBE) || defined(WII) || defined(WIIU)
+#elif defined(HAIKU) || defined(VITA) || defined(SWITCH) || defined(GAMECUBE) || defined(WII) || defined(WIIU)
   // (libogc and wut: the time base counter since boot)
   ts = gettime(CLOCK_MONOTONIC);
 #else
@@ -3465,7 +3455,7 @@ void *sys_lib_load(char *libname, int *first_load) {
 
   *first_load = 0;
 
-#if defined(KERNEL) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
+#if defined(NODLIB) || defined(KERNEL) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
   // no dynamic loading (on the Vita everything is linked statically)
   return NULL;
 #elif defined(WINDOWS)
@@ -3563,7 +3553,7 @@ void *sys_lib_load(char *libname, int *first_load) {
 void *sys_lib_defsymbol(void *lib, char *name, int mandatory) {
   void *sym;
 
-#if defined(KERNEL) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
+#if defined(NODLIB) || defined(KERNEL) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
   sym = NULL;
 #elif defined(WINDOWS)
 #if defined(_WIN32_WCE) && !defined(REGULAR_GETPROCADDRESS)
@@ -3613,7 +3603,7 @@ void *sys_lib_defsymbol(void *lib, char *name, int mandatory) {
 }
 
 int sys_lib_close(void *lib) {
-#if defined(KERNEL) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
+#if defined(NODLIB) || defined(KERNEL) || defined(VITA) || defined(SWITCH) || defined(PSP) || defined(PS2) || defined(GAMECUBE) || defined(WII) || defined(PS3) || defined(WIIU) || defined(MACCLASSIC)
   return 0;
 #elif defined(WINDOWS)
   return FreeLibrary((HMODULE)lib);
@@ -4192,9 +4182,7 @@ static int sys_tcpip_bind(int sock, char *host, int *pport) {
   struct sockaddr_in *addr4;
   struct sockaddr_in6 *addr6;
   int addrlen, ipv6, type, bcast;
-#ifndef EMSCRIPTEN
   int reuse;
-#endif
   socklen_t socklen;
   char *s, aux[256];
   int port, r;
@@ -4205,13 +4193,11 @@ static int sys_tcpip_bind(int sock, char *host, int *pport) {
     return -1;
   }
 
-#ifndef EMSCRIPTEN
   reuse = 1;
   if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (const char *)&reuse, sizeof(reuse)) == -1) {
     debug_errno("SYS", "setsockopt SO_REUSEADDR");
     return -1;
   }
-#endif
 
   socklen = sizeof(type);
   if (getsockopt(sock, SOL_SOCKET, SO_TYPE, (char *)&type, &socklen) == 0 && type == SOCK_DGRAM) {
@@ -4375,22 +4361,18 @@ int sys_socket_bind(char *host, int *port, int type) {
 static int sys_tcpip_bind_connect(char *src_host, int src_port, char *host, int port, int type) {
   struct sockaddr_storage src_addr, addr;
   int sock, addrlen, src_ipv6, ipv6, len;
-#ifndef EMSCRIPTEN
   int reuse;
-#endif
 
   if ((sock = sys_tcpip_socket(host, port, &type, &addr, &addrlen, &ipv6, "connect")) == -1) {
     return -1;
   }
 
-#if !defined(EMSCRIPTEN)
   reuse = 1;
   if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (const char *)&reuse, sizeof(reuse)) == -1) {
     debug_errno("SYS", "setsockopt SO_REUSEADDR");
     closesocket(sock);
     return -1;
   }
-#endif
 
   if ((src_ipv6 = sys_tcpip_fill_addr(&src_addr, src_host, src_port, &len, 0)) == -1) {
     closesocket(sock);

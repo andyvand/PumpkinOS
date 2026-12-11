@@ -518,17 +518,6 @@ OS=Android
 OSDEFS=$(ANDROID_ARCH) --gcc-toolchain=$(NDK) --sysroot=$(NDK)/sysroot -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -DANDROID -DSOEXT=\"$(SOEXT)\"
 CC=$(NDK)/bin/clang
 
-else ifeq ($(OSNAME),Emscripten)
-EMSC=$(SRC)/emscripten
-BIN=$(EMSC)
-VFS=$(EMSC)/vfs
-SYS_OS=5
-SOEXT=.wasm
-LUAPLAT=linux
-OS=Emscripten
-OSDEFS=$(MBITS) -DEMSCRIPTEN -DSOEXT=\"$(SOEXT)\" -pthread
-CSTD=-std=gnu99
-
 else ifeq ($(OSNAME),Kernel)
 SYS_OS=6
 SOEXT=.a
@@ -574,9 +563,6 @@ endif
 else
 $(error Unknown OS $(OSNAME))
 endif
-
-EM_CC=emcc
-EM_AR=emar
 
 # VFS layout (see VFS_*_DIR in libpumpkin/pumpkin.h)
 VFS_INSTALL_DIR?=app_install
@@ -629,9 +615,26 @@ ifneq ($(APPID),)
 FAPPID=-DAPPID=\'$(APPID)\'
 endif
 
+OPTFLAGS=
+ifneq ($(BATTERY),)
+OPTFLAGS+=-DBATTERY
+endif
+ifneq ($(NODLIB),)
+OPTFLAGS+=-DNODLIB
+endif
+ifneq ($(BUILTIN_LAUNCHER),)
+OPTFLAGS+=-DBUILTIN_LAUNCHER
+endif
+ifneq ($(BUILTIN_PREFS),)
+OPTFLAGS+=-DBUILTIN_PREFS
+endif
+ifneq ($(BUILTIN_COMMAND),)
+OPTFLAGS+=-DBUILTIN_COMMAND
+endif
+
 SYSDEFS=-DSYS_CPU=$(SYS_CPU) -DSYS_SIZE=$(SYS_SIZE) -DSYS_OS=$(SYS_OS) -DSYS_ENDIAN=$(SYS_ENDIAN)
 PICFLAG?=-fPIC
-CPPFLAGS=-Wall -Wno-unknown-pragmas -fsigned-char -Wno-multichar $(WARN_FLAGS) $(OPTIMIZATION) $(PICFLAG) -fno-stack-protector -I$(LIBPIT) -DSYSTEM_NAME=\"$(SYSNAME)\" -DSYSTEM_VERSION=\"$(VERSION)\" -DSYSTEM_OS=\"$(OS)\" -DAPPNAME="\"$(APPNAME)\"" $(FAPPID) $(CUSTOMFLAGS) $(SYSDEFS) $(OSDEFS) $(MUTE_DEBUG) $(MUTE_MONITOR) $(BUILD_DEBUG) -DLOGTRAP_SYS
+CPPFLAGS=-Wall -Wno-unknown-pragmas -fsigned-char -Wno-multichar $(WARN_FLAGS) $(OPTIMIZATION) $(PICFLAG) -fno-stack-protector -I$(LIBPIT) -DSYSTEM_NAME=\"$(SYSNAME)\" -DSYSTEM_VERSION=\"$(VERSION)\" -DSYSTEM_OS=\"$(OS)\" -DAPPNAME="\"$(APPNAME)\"" $(FAPPID) $(CUSTOMFLAGS) $(SYSDEFS) $(OSDEFS) $(MUTE_DEBUG) $(MUTE_MONITOR) $(BUILD_DEBUG) -DLOGTRAP_SYS $(OPTFLAGS)
 CFLAGS=$(CPPFLAGS) -ffreestanding $(CSTD)
 HOSTCFLAGS=-Wall
 FFLAGS=-fPIC $(OPTIMIZATION)
@@ -652,10 +655,6 @@ else
 	@echo Compiling $<
 	@$(CC) $(CFLAGS) -c -o $@ $<
 endif
-
-%.wasm : %.c
-	@echo Compiling $<
-	@$(EM_CC) $(CFLAGS) -c -o $@ $<
 
 %.fo: %.f90
 	@echo Compiling $<

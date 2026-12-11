@@ -1,3 +1,7 @@
+ifdef NODLIB
+STATIC=1
+endif
+
 ifeq ($(OSNAME),msdosdjgpp)
 STATIC=1
 else ifeq ($(OSNAME),vita)
@@ -20,20 +24,15 @@ else ifeq ($(OSNAME),retro68)
 STATIC=1
 endif
 
-ifeq ($(STATIC),1)
 OBJS=$(SOURCE:%.c=%.o)
-EXT=.a
+LIB=$(BIN)/$(PROGRAM)
 ARCMD=$(AR) -cr
-else ifeq ($(STATIC),2)
-OBJS=$(SOURCE:%.c=%.wasm)
+
+ifeq ($(STATIC),1)
 EXT=.a
-ARCMD=$(EM_AR) -cru
 else
-OBJS=$(SOURCE:%.c=%.o)
 EXT=$(SOEXT)
 endif
-
-LIB=$(BIN)/$(PROGRAM)
 
 $(LIB)$(EXT):
 

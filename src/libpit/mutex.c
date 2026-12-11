@@ -243,7 +243,7 @@ int cond_timedwait(cond_t *c, mutex_t *m, int us) {
   return r;
 }
 
-#if defined(EMSCRIPTEN) || defined(ESP32)
+#if defined(ESP32)
 
 sema_t *semaphore_create_named(char *name, int count) {
   return NULL;

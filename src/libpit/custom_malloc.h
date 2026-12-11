@@ -1,7 +1,7 @@
 #ifndef _CUSTOM_MALLOC_H_
 #define _CUSTOM_MALLOC_H_
 
-#if !defined(FILC) && !defined(EMSCRIPTEN)
+#if !defined(FILC)
 #pragma pack(push, 4)
 #endif
 
@@ -47,7 +47,7 @@ void CustomFree(HEAP_INFO_t *pHeapInfo, void *p);
 
 uint32_t CustomBlockSize(HEAP_INFO_t *pHeapInfo, void *p);
 
-#if !defined(FILC) && !defined(EMSCRIPTEN)
+#if !defined(FILC)
 #pragma pack(pop)
 #endif
 

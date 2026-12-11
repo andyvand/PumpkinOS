@@ -26,8 +26,6 @@ else ifeq ($(OSNAME),wiiu)
 STATIC=1
 else ifeq ($(OSNAME),retro68)
 STATIC=1
-else ifeq ($(OSNAME),Emscripten)
-STATIC=2
 else
 LIBS=-lpumpkin
 endif
