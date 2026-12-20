@@ -2,6 +2,10 @@
 #include <wchar.h>
 #endif
 
+#ifndef SSIZE_MAX
+#define SSIZE_MAX UINT32_MAX
+#endif
+
 #include <unicorn/unicorn.h>
 
 #include <PalmOS.h>
