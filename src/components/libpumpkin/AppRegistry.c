@@ -1,1 +1,0 @@
-../../libpumpkin/AppRegistry.c

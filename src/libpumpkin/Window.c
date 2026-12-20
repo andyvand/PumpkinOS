@@ -400,6 +400,12 @@ WinHandle WinCreateBitmapWindow(BitmapType *bitmapP, UInt16 *error) {
   UInt16 density;
   Boolean compressed, forScreen;
 
+  if (module == NULL) {
+    // window module may be NULL (e.g. during app launch on Android)
+    if (error) *error = sysErrNoFreeResource;
+    return NULL;
+  }
+
   if (!bitmapP) {
     if (error) *error = sysErrParamErr;
     return NULL;
@@ -455,6 +461,8 @@ void WinDeleteWindow(WinHandle winHandle, Boolean eraseIt) {
   WinHandle  savedDrawWinH;
   BitmapType *bmp;
   RectangleType frameRect;
+
+  if (module == NULL) return; // window module may be NULL (e.g. during app launch on Android)
 
   if (winHandle == module->displayWindow) {
     debug(DEBUG_ERROR, "Window", "can not delete the display window");

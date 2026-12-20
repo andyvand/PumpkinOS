@@ -41,6 +41,8 @@ SOURCES= \
     CharAttr.c \
     ColorTable.c \
     BtLib.c \
+    CamLib.c \
+    PhotoLib.c \
     Category.c \
     Clipboard.c \
     ConnectionMgr.c \
@@ -215,6 +217,10 @@ SOURCES= \
     HsExt.c \
     HwrSysTrap.c \
     inetlibtrap.c \
+    irlibtrap.c \
+    btlibtrap.c \
+    camlibtrap.c \
+    photolibtrap.c \
     InsSysTrap.c \
     KeySysTrap.c \
     LocSysTrap.c \

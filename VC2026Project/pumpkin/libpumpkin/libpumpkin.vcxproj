@@ -386,6 +386,8 @@
     <ClCompile Include="..\..\..\src\libpumpkin\CharAttr.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\ColorTable.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\BtLib.c" />
+    <ClCompile Include="..\..\..\src\libpumpkin\CamLib.c" />
+    <ClCompile Include="..\..\..\src\libpumpkin\PhotoLib.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\Category.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\Clipboard.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\ConnectionMgr.c" />
@@ -561,6 +563,10 @@
     <ClCompile Include="..\..\..\src\libpumpkin\HsExt.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\HwrSysTrap.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\inetlibtrap.c" />
+    <ClCompile Include="..\..\..\src\libpumpkin\irlibtrap.c" />
+    <ClCompile Include="..\..\..\src\libpumpkin\btlibtrap.c" />
+    <ClCompile Include="..\..\..\src\libpumpkin\camlibtrap.c" />
+    <ClCompile Include="..\..\..\src\libpumpkin\photolibtrap.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\InsSysTrap.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\KeySysTrap.c" />
     <ClCompile Include="..\..\..\src\libpumpkin\LocSysTrap.c" />

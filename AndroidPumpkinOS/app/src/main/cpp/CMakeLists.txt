@@ -225,6 +225,8 @@ add_library( # Sets the name of the library.
         PumpkinOS/src/libpumpkin/CharAttr.c
         PumpkinOS/src/libpumpkin/ColorTable.c
         PumpkinOS/src/libpumpkin/BtLib.c
+        PumpkinOS/src/libpumpkin/CamLib.c
+        PumpkinOS/src/libpumpkin/PhotoLib.c
         PumpkinOS/src/libpumpkin/Category.c
         PumpkinOS/src/libpumpkin/Clipboard.c
         PumpkinOS/src/libpumpkin/ConnectionMgr.c
@@ -399,6 +401,10 @@ add_library( # Sets the name of the library.
         PumpkinOS/src/libpumpkin/HsExt.c
         PumpkinOS/src/libpumpkin/HwrSysTrap.c
         PumpkinOS/src/libpumpkin/inetlibtrap.c
+        PumpkinOS/src/libpumpkin/irlibtrap.c
+        PumpkinOS/src/libpumpkin/btlibtrap.c
+        PumpkinOS/src/libpumpkin/camlibtrap.c
+        PumpkinOS/src/libpumpkin/photolibtrap.c
         PumpkinOS/src/libpumpkin/InsSysTrap.c
         PumpkinOS/src/libpumpkin/KeySysTrap.c
         PumpkinOS/src/libpumpkin/LocSysTrap.c
